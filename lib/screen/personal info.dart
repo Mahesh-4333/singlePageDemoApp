@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:single_page_implementation/contants/app_colors.dart';
 import 'package:single_page_implementation/contants/app_dimensions.dart';
 import 'package:single_page_implementation/contants/app_font_styles.dart';
 import 'package:single_page_implementation/contants/app_strings.dart';
+import 'package:single_page_implementation/cubit/custom_button/custom_button_cubit.dart';
+import 'package:single_page_implementation/cubit/user_info/user_info_cubit.dart';
+import 'package:single_page_implementation/screen/Blankscreen.dart';
 import 'package:single_page_implementation/screen/widget/custom_button.dart';
 import 'package:single_page_implementation/screen/widget/custom_radio_selection.dart';
 import 'package:single_page_implementation/screen/widget/custom_text_field.dart';
@@ -16,6 +20,10 @@ class perssonal extends StatefulWidget {
 }
 
 class _perssonalState extends State<perssonal> {
+  final TextEditingController heightController = TextEditingController();
+  final TextEditingController weightController = TextEditingController();
+  final TextEditingController ageController = TextEditingController();
+  String selectedGender = ''; // This should be updated by CustomRadioSelection
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -24,6 +32,7 @@ class _perssonalState extends State<perssonal> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         centerTitle: true,
+        toolbarHeight: AppDimensions.dim100.h,
         title: Text("personal information",
         style: TextStyle(
           color: AppColors.colorFFFFFF,
@@ -43,7 +52,7 @@ class _perssonalState extends State<perssonal> {
           )
         ),
         padding: EdgeInsets.only(
-          top: AppDimensions.dim120.h
+          top: AppDimensions.dim140.h
         ),
         child: ListView(
           padding: EdgeInsets.all(AppDimensions.defaultPadding),
@@ -67,7 +76,9 @@ class _perssonalState extends State<perssonal> {
             ),
             CustomTextField(
               hintText: AppStrings.enterYourHeight, 
-              controller:TextEditingController(),
+              sufixText: "",
+              selectedGender: "",
+              controller:heightController,
             ),
             SizedBox(height: AppDimensions.dim10.h,),
             Text(AppStrings.howMuchDoYouWeight,
@@ -78,8 +89,10 @@ class _perssonalState extends State<perssonal> {
               ),
             ),
             CustomTextField(
-              hintText: AppStrings.enterYourHeight, 
-              controller:TextEditingController(),
+              hintText: AppStrings.enterYourweight, 
+              sufixText: "",
+              selectedGender: "",
+              controller:weightController,
             ),
             SizedBox(height: AppDimensions.dim10.h,),
             Text(AppStrings.whatIsYourAge,
@@ -90,18 +103,31 @@ class _perssonalState extends State<perssonal> {
               ),
             ),
             CustomTextField(
-              hintText: AppStrings.enterYourHeight, 
-              controller:TextEditingController(),
+              hintText: AppStrings.enterYourAge, 
+              sufixText: AppStrings.inYears,
+              selectedGender: "",
+              controller:ageController,
             ),
-            SizedBox(height: AppDimensions.navBarHeight,),
-            CustomCubitButton(
-              label: AppStrings.next, 
-              onPressed: (){
-                //Navigator.pushNamed(context, '/Blankscreen');
-              })
+            //Spacer(),
+            SizedBox(height: AppDimensions.dim130.h,),
+            CustomCubitButton<ButtonStateCubit, bool>(
+              label: AppStrings.next,
+              onPressed: () {
+                final cubit = context.read<PersonalInfoCubit>();
+
+                  cubit.updateHeight(heightController.text);
+                  cubit.updateWeight(weightController.text);
+                  cubit.updateAge(ageController.text);
+                 Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => Blankscreen(),
+                  ),
+                );
+              },
+             // enableCondition: (state) => state == true,
+            )
           ],
         ),
-
       )
     );
   }
